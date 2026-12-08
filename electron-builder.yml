@@ -1,0 +1,16 @@
+appId: com.relay.desktop
+productName: Relay
+directories:
+  app: out/desktop-app
+  output: release
+files:
+  - desktop/main.mjs
+  - out/backend.mjs
+  - dist/**/*
+mac:
+  category: public.app-category.developer-tools
+  identity: '-'
+  hardenedRuntime: false
+  icon: build/icon.icns
+dmg:
+  artifactName: ${productName}-${version}-mac-${arch}.${ext}

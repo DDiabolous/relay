@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- macOS 标准环境弥散阴影 (只在 824x824 squircle 底座下方) -->
+    <filter id="macAppShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="28" stdDeviation="32" flood-color="#090d16" flood-opacity="0.16" />
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#090d16" flood-opacity="0.08" />
+    </filter>
+
+    <!-- 图标浮雕投影 -->
+    <filter id="glyphShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#1d4ed8" flood-opacity="0.22" />
+    </filter>
+
+    <!-- 纯净瓷白至极淡珍珠白底板 -->
+    <linearGradient id="tileBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#F8FAFC" />
+    </linearGradient>
+
+    <!-- 细腻微倒角高光边框 -->
+    <linearGradient id="tileBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
+      <stop offset="100%" stop-color="#E2E8F0" stop-opacity="0.85" />
+    </linearGradient>
+
+    <!-- Relay 主色渐变 1：电光蓝 -> 蔚蓝 (本地端向远端) -->
+    <linearGradient id="relayGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="40%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+
+    <!-- Relay 主色渐变 2：深蔚蓝 -> 极光靛紫 (远端服务器中继回路) -->
+    <linearGradient id="relayGrad2" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1E40AF" />
+      <stop offset="60%" stop-color="#4F46E5" />
+      <stop offset="100%" stop-color="#7C3AED" />
+    </linearGradient>
+  </defs>
+
+  <!-- macOS 官方标准网格底座：824x824 居中，圆角 185px -->
+  <g filter="url(#macAppShadow)">
+    <rect x="100" y="100" width="824" height="824" rx="185" ry="185" fill="url(#tileBg)" stroke="url(#tileBorder)" stroke-width="4" />
+  </g>
+
+  <!-- 极简微弱辅助同心圆 (科技呼吸感细节) -->
+  <circle cx="512" cy="512" r="280" fill="none" stroke="#F1F5F9" stroke-width="2.5" stroke-dasharray="8 12" />
+
+  <!-- 核心 Relay 标志：双环无缝中继互联 (Local ⇄ Remote Bridge) -->
+  <g filter="url(#glyphShadow)">
+    <!-- 左环 / 本地节点回路 -->
+    <path d="M 420 340
+             C 300 340, 220 416, 220 512
+             C 220 608, 300 684, 420 684
+             C 520 684, 580 620, 620 560
+             C 580 524, 548 500, 512 500
+             C 460 500, 420 528, 392 560
+             C 368 584, 336 596, 308 596
+             C 268 596, 236 560, 236 512
+             C 236 464, 268 428, 308 428
+             C 348 428, 392 452, 436 488
+             L 484 440
+             C 460 400, 436 340, 420 340 Z"
+          fill="url(#relayGrad1)" />
+
+    <!-- 右环 / 远端服务器中继节点 -->
+    <path d="M 604 684
+             C 724 684, 804 608, 804 512
+             C 804 416, 724 340, 604 340
+             C 504 340, 444 404, 404 464
+             C 444 500, 476 524, 512 524
+             C 564 524, 604 496, 632 464
+             C 656 440, 688 428, 716 428
+             C 756 428, 788 464, 788 512
+             C 788 560, 756 596, 716 596
+             C 676 596, 632 572, 588 536
+             L 540 584
+             C 564 624, 588 684, 604 684 Z"
+          fill="url(#relayGrad2)" />
+
+    <!-- 中继核心同步光标点 (Relay Pulse Dot) -->
+    <circle cx="512" cy="512" r="22" fill="#38BDF8" stroke="#FFFFFF" stroke-width="6" />
+  </g>
+</svg>

@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeployPulse - 纯线条线框布局原型 (Wireframe)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #09090b;
+      --bg-panel: #111113;
+      --border: #27272a;
+      --border-focus: #52525b;
+      --text: #f4f4f5;
+      --text-muted: #71717a;
+      --text-dim: #a1a1aa;
+    }
+    .theme-light {
+      --bg: #ffffff;
+      --bg-panel: #f4f4f5;
+      --border: #e4e4e7;
+      --border-focus: #a1a1aa;
+      --text: #09090b;
+      --text-muted: #71717a;
+      --text-dim: #52525b;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .border-line { border-color: var(--border); }
+    .mono-font { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col select-none text-xs">
+
+  <!-- ================= 1. 顶栏 ================= -->
+  <header class="h-10 border-b border-line flex items-center justify-between px-3 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-1.5 text-zinc-500">
+        <span class="w-2.5 h-2.5 rounded-full border border-zinc-600 inline-block"></span>
+        <span class="w-2.5 h-2.5 rounded-full border border-zinc-600 inline-block"></span>
+        <span class="w-2.5 h-2.5 rounded-full border border-zinc-600 inline-block"></span>
+      </div>
+      <div class="pl-2 border-l border-line font-mono font-bold tracking-wider text-sm">
+        DEPLOYER
+      </div>
+    </div>
+
+    <!-- 当前项目路径映射摘要 -->
+    <div class="flex items-center gap-2 font-mono text-[11px] px-3 py-1 border border-line rounded">
+      <span class="text-zinc-400" id="header-local-path">/Users/zzw/Projects/blog-frontend</span>
+      <span class="text-zinc-600">⇄</span>
+      <span class="text-zinc-200 font-semibold" id="header-server-info">[aliyun-prod] /var/www/blog</span>
+    </div>
+
+    <!-- 右侧功能入口 -->
+    <div class="flex items-center gap-2">
+      <button onclick="toggleTerminal()" id="btn-term" class="px-2.5 py-1 border border-line hover:border-zinc-500 rounded flex items-center gap-1.5 transition-colors">
+        <span class="font-mono">>_</span>
+        <span>终端</span>
+      </button>
+
+      <button onclick="toggleAi()" id="btn-ai" class="px-2.5 py-1 border border-line hover:border-zinc-500 rounded flex items-center gap-1.5 transition-colors">
+        <span>⚡</span>
+        <span>AI 助手</span>
+      </button>
+
+      <button onclick="openModal('settings')" class="px-2.5 py-1 border border-line hover:border-zinc-500 rounded flex items-center gap-1.5 transition-colors">
+        <span>⚙</span>
+        <span>设置</span>
+      </button>
+
+      <button onclick="toggleTheme()" class="px-2 py-1 border border-line hover:border-zinc-500 rounded text-[10px] font-mono text-zinc-400">
+        黑/白线框
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= 2. 主体三栏核心工作台 ================= -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- A. 左侧栏：项目列表 -->
+    <aside class="w-56 border-r border-line flex flex-col shrink-0">
+      <div class="h-9 px-3 border-b border-line flex items-center justify-between font-semibold">
+        <span>项目列表 (Projects)</span>
+        <button onclick="openModal('add-project')" class="px-1.5 py-0.5 border border-line hover:border-zinc-400 rounded text-[11px] font-mono" title="添加新项目">
+          + 添加
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-2 space-y-1">
+        <div onclick="selectProject('blog-frontend', '/Users/zzw/Projects/blog-frontend', 'aliyun-prod', '/var/www/blog')" class="p-2 border border-zinc-400 bg-zinc-900/40 rounded cursor-pointer">
+          <div class="flex items-center justify-between font-medium">
+            <span class="truncate">blog-frontend</span>
+            <span class="font-mono text-[10px] text-zinc-400 border border-line px-1 rounded">3 差异</span>
+          </div>
+          <div class="text-[10px] text-zinc-400 truncate mt-1 font-mono">aliyun-prod: /var/www/blog</div>
+        </div>
+
+        <div onclick="selectProject('payment-api', '/Users/zzw/Projects/payment-api', 'aws-tokyo', '/srv/api')" class="p-2 border border-line hover:border-zinc-500 rounded cursor-pointer transition-colors">
+          <div class="flex items-center justify-between font-medium">
+            <span class="truncate text-zinc-300">payment-api</span>
+            <span class="font-mono text-[10px] text-zinc-500">已最新</span>
+          </div>
+          <div class="text-[10px] text-zinc-500 truncate mt-1 font-mono">aws-tokyo: /srv/api</div>
+        </div>
+
+        <div onclick="selectProject('admin-dashboard', '/Users/zzw/Projects/admin-ui', 'dev-ubuntu', '/root/admin')" class="p-2 border border-line hover:border-zinc-500 rounded cursor-pointer transition-colors">
+          <div class="flex items-center justify-between font-medium">
+            <span class="truncate text-zinc-300">admin-dashboard</span>
+            <span class="font-mono text-[10px] text-zinc-500">未比对</span>
+          </div>
+          <div class="text-[10px] text-zinc-500 truncate mt-1 font-mono">dev-ubuntu: /root/admin</div>
+        </div>
+      </div>
+
+      <div class="p-2 border-t border-line text-[10px] text-zinc-500 flex justify-between font-mono">
+        <span>共 3 个关联项目</span>
+        <span>SSH: 2 节点在线</span>
+      </div>
+    </aside>
+
+    <!-- B. 中间栏：文件列表 (差异文件 vs 全部文件) -->
+    <section class="w-80 border-r border-line flex flex-col shrink-0">
+      <div class="h-9 border-b border-line flex items-center justify-between px-2 bg-zinc-950/20">
+        <div class="flex items-center border border-line rounded p-0.5 font-mono text-[11px]">
+          <button onclick="switchFileTab('diff')" id="tab-file-diff" class="px-2 py-0.5 rounded bg-zinc-800 text-white font-medium">
+            差异文件 (3)
+          </button>
+          <button onclick="switchFileTab('all')" id="tab-file-all" class="px-2 py-0.5 rounded text-zinc-400 hover:text-white">
+            全部文件 (42)
+          </button>
+        </div>
+        <button onclick="scanDiff()" class="text-[10px] border border-line hover:border-zinc-400 px-1.5 py-0.5 rounded font-mono">
+          重新扫描
+        </button>
+      </div>
+
+      <div class="p-2 border-b border-line text-[11px] bg-zinc-900/10 flex items-center justify-between">
+        <div class="flex items-center gap-1 truncate text-zinc-400 font-mono text-[10px]">
+          <span class="text-zinc-500">排除:</span>
+          <span class="truncate">node_modules/, .git/, .env*</span>
+        </div>
+        <button onclick="editIgnore()" class="text-[10px] underline text-zinc-400 hover:text-white shrink-0 ml-1">
+          编辑
+        </button>
+      </div>
+
+      <div id="file-list-container" class="flex-1 overflow-y-auto p-1.5 space-y-1 font-mono text-xs">
+        <div onclick="selectDiffFile('vite.config.ts')" class="p-2 border border-zinc-400 bg-zinc-900/40 rounded cursor-pointer flex items-center justify-between">
+          <div class="flex items-center gap-2 truncate">
+            <input type="checkbox" checked class="file-chk accent-zinc-500">
+            <span class="font-bold text-zinc-200">[M]</span>
+            <span class="truncate font-medium text-white">vite.config.ts</span>
+          </div>
+          <span class="text-[10px] text-zinc-400">+2 / -1</span>
+        </div>
+
+        <div onclick="selectDiffFile('src/services/api.ts')" class="p-2 border border-line hover:border-zinc-500 rounded cursor-pointer flex items-center justify-between transition-colors">
+          <div class="flex items-center gap-2 truncate">
+            <input type="checkbox" checked class="file-chk accent-zinc-500">
+            <span class="font-bold text-zinc-200">[A]</span>
+            <span class="truncate text-zinc-300">src/services/api.ts</span>
+          </div>
+          <span class="text-[10px] text-zinc-400">+48</span>
+        </div>
+
+        <div onclick="selectDiffFile('package.json')" class="p-2 border border-line hover:border-zinc-500 rounded cursor-pointer flex items-center justify-between transition-colors">
+          <div class="flex items-center gap-2 truncate">
+            <input type="checkbox" checked class="file-chk accent-zinc-500">
+            <span class="font-bold text-zinc-200">[M]</span>
+            <span class="truncate text-zinc-300">package.json</span>
+          </div>
+          <span class="text-[10px] text-zinc-400">+1 / -1</span>
+        </div>
+      </div>
+
+      <div class="p-2.5 border-t border-line space-y-2 bg-zinc-950/30">
+        <div class="flex items-center justify-between text-[11px] font-mono">
+          <label class="flex items-center gap-1.5 cursor-pointer text-zinc-300">
+            <input type="checkbox" checked onchange="toggleCheckAll(this)" class="accent-zinc-500">
+            <span>全选 (3/3)</span>
+          </label>
+          <span class="text-zinc-500">约 18.4 KB</span>
+        </div>
+
+        <button onclick="simulateDeploy()" id="btn-deploy" class="w-full py-1.5 border-2 border-zinc-200 hover:bg-zinc-200 hover:text-black font-semibold rounded text-xs transition-colors flex items-center justify-center gap-1.5">
+          <span>一键部署</span>
+        </button>
+
+        <div class="text-[10px] text-zinc-500 font-mono text-center">
+          已自动排除规则内的文件及文件夹
+        </div>
+      </div>
+    </section>
+
+    <!-- C. 右侧栏：文件差异详细对比视窗 (默认本地在左、服务器在右，支持对调) -->
+    <main class="flex-1 flex flex-col overflow-hidden bg-black/20">
+      <div class="h-9 px-3 border-b border-line flex items-center justify-between font-mono text-xs">
+        <div class="flex items-center gap-2">
+          <span class="text-zinc-500">当前文件:</span>
+          <span id="diff-current-file" class="font-bold text-white">vite.config.ts</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- 一键对调左右位置按钮 -->
+          <button onclick="toggleSwapSides()" id="btn-swap-sides" class="px-2 py-0.5 border border-line hover:border-zinc-400 rounded flex items-center gap-1 text-[11px] text-zinc-300 hover:text-white transition-colors" title="点击切换左右展示顺序">
+            <span class="font-mono">⇄</span>
+            <span id="label-swap-sides">本地在左 ⭢ 服务器在右</span>
+          </button>
+
+          <!-- 双栏 vs 单栏切换 -->
+          <div class="flex items-center border border-line rounded p-0.5 text-[11px]">
+            <button onclick="switchDiffMode('split')" id="btn-diff-split" class="px-2 py-0.5 rounded bg-zinc-800 text-white font-medium">
+              双栏 (Split)
+            </button>
+            <button onclick="switchDiffMode('unified')" id="btn-diff-unified" class="px-2 py-0.5 rounded text-zinc-400 hover:text-white">
+              单栏 (Inline)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="diff-viewer" class="flex-1 overflow-auto p-3 font-mono text-xs leading-relaxed">
+        
+        <!-- 双栏模式 (默认：左侧本地，右侧服务器) -->
+        <div id="diff-mode-split" class="flex border border-line rounded h-full overflow-hidden">
+          
+          <div id="slot-left" class="flex-1 flex flex-col border-r border-line overflow-hidden">
+            <div id="slot-left-header" class="h-7 px-3 border-b border-line bg-zinc-900/50 flex items-center justify-between text-[11px] text-zinc-200 font-semibold">
+              <span id="slot-left-title">本地待部署版本 (Local - 待上传)</span>
+              <span id="slot-left-lines">行 1 - 11</span>
+            </div>
+            <div id="slot-left-content" class="flex-1 overflow-auto p-2 space-y-0.5 text-zinc-200">
+              <div class="flex"><span class="w-8 text-zinc-600 select-none">1</span><span class="text-zinc-400">import { defineConfig } from 'vite';</span></div>
+              <div class="flex"><span class="w-8 text-zinc-600 select-none">2</span><span class="text-zinc-400">import react from '@vitejs/plugin-react';</span></div>
+              <div class="flex"><span class="w-8 text-zinc-600 select-none">3</span><span></span></div>
+              <div class="flex"><span class="w-8 text-zinc-600 select-none">4</span><span class="text-zinc-400">export default defineConfig({</span></div>
+              <div class="flex"><span class="w-8 text-zinc-600 select-none">5</span><span class="text-zinc-400">&nbsp;&nbsp;plugins: [react()],</span></div>
+              <div class="flex"><span class="w-8 text-zinc-600 select-none">6</span><span class="text-zinc-400">&nbsp;&nbsp;server: {</span></div>
+              <div class="flex border-l-2 border-white bg-zinc-800 text-white font-medium">
+                <span class="w-8 text-zinc-300 select-none">+ 7</span>
+                <span>&nbsp;&nbsp;&nbsp;&nbsp;port: 8080,</span>
+              </div>
+              <div class="flex border-l-2 border-white bg-zinc-800 text-white font-medium">
+                <span class="w-8 text-zinc-300 select-none">+ 8</span>
+                <span>&nbsp;&nbsp;&nbsp;&nbsp;host: '0.0.0.0',</span>
+              </div>
+              <div class="flex"><span class="w-8 text-zinc-600 select-none">9</span><span class="text-zinc-400">&nbsp;&nbsp;}</span></div>
+              <div class="flex"><span class="w-8 text-zinc-600 select-none">10</span><span class="text-zinc-400">});</span></div>
+            </div>
+          </div>
+
+          <div id="slot-right" class="flex-1 flex flex-col overflow-hidden">
+            <div id="slot-right-header" class="h-7 px-3 border-b border-line bg-zinc-900/50 flex items-center justify-between text-[11px] text-zinc-400">
+              <span id="slot-right-title">服务器当前版本 (Server - 远程)</span>
+              <span id="slot-right-lines">行 1 - 10</span>
+            </div>
+            <div id="slot-right-content" class="flex-1 overflow-auto p-2 space-y-0.5 text-zinc-400">
+              <div class="flex"><span class="w-8 text-zinc-600 select-none">1</span><span>import { defineConfig } from 'vite';</span></div>
+              <div class="flex"><span class="w-8 text-zinc-600 select-none">2</span><span>import react from '@vitejs/plugin-react';</span></div>
+              <div class="flex"><span class="w-8 text-zinc-600 select-none">3</span><span></span></div>
+              <div class="flex"><span class="w-8 text-zinc-600 select-none">4</span><span>export default defineConfig({</span></div>
+              <div class="flex"><span class="w-8 text-zinc-600 select-none">5</span><span>&nbsp;&nbsp;plugins: [react()],</span></div>
+              <div class="flex"><span class="w-8 text-zinc-600 select-none">6</span><span>&nbsp;&nbsp;server: {</span></div>
+              <div class="flex border-l-2 border-zinc-400 bg-zinc-800/60 text-zinc-200">
+                <span class="w-8 text-zinc-400 select-none">- 7</span>
+                <span>&nbsp;&nbsp;&nbsp;&nbsp;port: 3000,</span>
+              </div>
+              <div class="flex"><span class="w-8 text-zinc-600 select-none">8</span><span>&nbsp;&nbsp;}</span></div>
+              <div class="flex"><span class="w-8 text-zinc-600 select-none">9</span><span>});</span></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 单栏模式 (Unified) -->
+        <div id="diff-mode-unified" class="hidden border border-line rounded h-full flex-col overflow-hidden">
+          <div class="h-7 px-3 border-b border-line bg-zinc-900/50 flex items-center justify-between text-[11px] text-zinc-400">
+            <span>合并单栏行级比对 (Inline Unified View)</span>
+            <span>+ 本地待部署 / - 服务器</span>
+          </div>
+          <div class="flex-1 overflow-auto p-2 space-y-0.5 font-mono text-zinc-300">
+            <div class="flex"><span class="w-12 text-zinc-600 select-none">1 &nbsp; 1</span><span>&nbsp;&nbsp;import { defineConfig } from 'vite';</span></div>
+            <div class="flex"><span class="w-12 text-zinc-600 select-none">2 &nbsp; 2</span><span>&nbsp;&nbsp;import react from '@vitejs/plugin-react';</span></div>
+            <div class="flex"><span class="w-12 text-zinc-600 select-none">3 &nbsp; 3</span><span></span></div>
+            <div class="flex"><span class="w-12 text-zinc-600 select-none">4 &nbsp; 4</span><span>&nbsp;&nbsp;export default defineConfig({</span></div>
+            <div class="flex"><span class="w-12 text-zinc-600 select-none">5 &nbsp; 5</span><span>&nbsp;&nbsp;&nbsp;&nbsp;plugins: [react()],</span></div>
+            <div class="flex"><span class="w-12 text-zinc-600 select-none">6 &nbsp; 6</span><span>&nbsp;&nbsp;&nbsp;&nbsp;server: {</span></div>
+            <div class="flex border-l-2 border-zinc-400 bg-zinc-900 text-zinc-400">
+              <span class="w-12 text-zinc-400 select-none">7 &nbsp; &nbsp;</span>
+              <span>- &nbsp;&nbsp;&nbsp;&nbsp;port: 3000,</span>
+            </div>
+            <div class="flex border-l-2 border-white bg-zinc-800 text-white font-medium">
+              <span class="w-12 text-zinc-300 select-none">&nbsp; &nbsp; 7</span>
+              <span>+ &nbsp;&nbsp;&nbsp;&nbsp;port: 8080,</span>
+            </div>
+            <div class="flex border-l-2 border-white bg-zinc-800 text-white font-medium">
+              <span class="w-12 text-zinc-300 select-none">&nbsp; &nbsp; 8</span>
+              <span>+ &nbsp;&nbsp;&nbsp;&nbsp;host: '0.0.0.0',</span>
+            </div>
+            <div class="flex"><span class="w-12 text-zinc-600 select-none">8 &nbsp; 9</span><span>&nbsp;&nbsp;&nbsp;&nbsp;}</span></div>
+            <div class="flex"><span class="w-12 text-zinc-600 select-none">9 &nbsp; 10</span><span>&nbsp;&nbsp;});</span></div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- D. AI 助手聊天抽屉 -->
+    <aside id="drawer-ai" class="w-72 border-l border-line flex flex-col shrink-0 hidden bg-zinc-950">
+      <div class="h-9 px-3 border-b border-line flex items-center justify-between font-semibold">
+        <span>⚡ AI 助手 (Chat)</span>
+        <button onclick="toggleAi()" class="text-zinc-500 hover:text-white">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-3 space-y-3 font-mono text-xs">
+        <div class="p-2 border border-line rounded space-y-1">
+          <div class="text-zinc-500 text-[10px]">AI 助手:</div>
+          <div>你好！我是内置部署与运维助手。你可以咨询当前项目的部署错误、Nginx 配置或排错命令。</div>
+        </div>
+
+        <div class="p-2 border border-zinc-500 rounded space-y-1">
+          <div class="text-zinc-400 text-[10px]">用户:</div>
+          <div>vite.config 改成 8080 端口后，服务器还需要改反向代理吗？</div>
+        </div>
+
+        <div class="p-2 border border-line rounded space-y-1">
+          <div class="text-zinc-500 text-[10px]">AI 助手:</div>
+          <div>需要。请在部署完成后，在终端或服务器 Nginx 配置中将 proxy_pass 改为 8080 并重载配置。</div>
+        </div>
+      </div>
+
+      <div class="p-2 border-t border-line">
+        <div class="border border-line rounded p-1.5 flex flex-col gap-1">
+          <textarea rows="2" placeholder="向 AI 咨询部署问题..." class="w-full bg-transparent border-0 outline-none text-xs resize-none"></textarea>
+          <div class="flex justify-end">
+            <button class="px-2 py-0.5 border border-line hover:border-zinc-400 rounded text-[11px] font-mono">发送</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- ================= 3. 底部终端抽屉 ================= -->
+  <section id="drawer-term" class="h-48 border-t-2 border-line bg-black flex flex-col shrink-0 hidden z-20">
+    <div class="h-7 px-3 border-b border-line flex items-center justify-between font-mono text-[11px] bg-zinc-950">
+      <div class="flex items-center gap-2">
+        <span class="font-bold">>_ 远程 SSH 终端: aliyun-prod (root@47.96.128.42:22)</span>
+        <span class="text-zinc-500">|</span>
+        <span class="text-zinc-400">目录: /var/www/blog</span>
+      </div>
+      <button onclick="toggleTerminal()" class="text-zinc-500 hover:text-white">✕ 收起终端</button>
+    </div>
+    <div class="flex-1 p-2 font-mono text-xs text-zinc-300 overflow-y-auto space-y-1">
+      <div>[root@aliyun-prod /var/www/blog]# uptime</div>
+      <div class="text-zinc-500">&nbsp;18:05:22 up 42 days, 2 users, load average: 0.12, 0.18, 0.15</div>
+      <div>[root@aliyun-prod /var/www/blog]# pm2 status blog-frontend</div>
+      <div class="text-zinc-400">&nbsp;│ id 0 │ blog-frontend │ online │ cpu 0.1% │ mem 64MB │</div>
+      <div class="flex items-center gap-1">
+        <span>[root@aliyun-prod /var/www/blog]#</span>
+        <input type="text" placeholder="输入命令..." class="flex-1 bg-transparent border-0 outline-none text-xs font-mono text-white">
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4. 模态弹窗: 添加项目向导 ================= -->
+  <div id="modal-add-project" class="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50 hidden">
+    <div class="w-full max-w-lg border border-zinc-400 bg-zinc-950 rounded p-4 space-y-4 font-mono">
+      <div class="flex items-center justify-between border-b border-line pb-2 font-bold text-sm">
+        <span>+ 新建项目关联部署</span>
+        <button onclick="closeModal('add-project')" class="text-zinc-500 hover:text-white">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-zinc-400 mb-1">项目名称 (Project Name):</label>
+          <input type="text" value="new-web-service" class="w-full bg-zinc-900 border border-line rounded px-2.5 py-1.5 text-white outline-none focus:border-zinc-400">
+        </div>
+
+        <div>
+          <label class="block text-zinc-400 mb-1">1. 本地项目目录 (必选):</label>
+          <div class="flex gap-2">
+            <input type="text" placeholder="/Users/zzw/Projects/..." value="/Users/zzw/Projects/new-web-service" class="flex-1 bg-zinc-900 border border-line rounded px-2.5 py-1.5 text-white outline-none">
+            <button onclick="alert('触发系统文件夹选择器')" class="px-3 border border-line hover:border-zinc-400 rounded">浏览目录</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-zinc-400 mb-1">2. 目标 SSH 服务器 (必选):</label>
+          <select class="w-full bg-zinc-900 border border-line rounded px-2.5 py-1.5 text-white outline-none">
+            <option>aliyun-prod (47.96.128.42:22 - root)</option>
+            <option>aws-tokyo (18.139.22.80:22 - ubuntu)</option>
+            <option>dev-ubuntu (192.168.1.120:22 - dev)</option>
+          </select>
+          <div class="text-[10px] text-zinc-500 mt-0.5">如需添加新服务器，请在顶栏「设置」中添加。</div>
+        </div>
+
+        <div>
+          <label class="block text-zinc-400 mb-1">3. 服务器项目目录 (必选):</label>
+          <div class="flex gap-2">
+            <input type="text" placeholder="/var/www/..." value="/var/www/new-web-service" class="flex-1 bg-zinc-900 border border-line rounded px-2.5 py-1.5 text-white outline-none">
+            <button onclick="alert('测试远程路径是否存在并可写')" class="px-3 border border-line hover:border-zinc-400 rounded">校验路径</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-zinc-400 mb-1">4. 排除文件及目录 (.deployignore):</label>
+          <textarea rows="2" class="w-full bg-zinc-900 border border-line rounded p-2 text-white outline-none font-mono text-[11px]">node_modules/
+.git/
+.env.local
+*.log</textarea>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 border-t border-line pt-3">
+        <button onclick="closeModal('add-project')" class="px-3 py-1 border border-line hover:border-zinc-400 rounded">取消</button>
+        <button onclick="confirmAddProject()" class="px-4 py-1 border-2 border-zinc-200 bg-zinc-200 text-black font-bold rounded">创建并关联项目</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 5. 模态弹窗: 设置 (内含添加 SSH 服务器) ================= -->
+  <div id="modal-settings" class="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50 hidden">
+    <div class="w-full max-w-2xl border border-zinc-400 bg-zinc-950 rounded p-4 space-y-4 font-mono">
+      <div class="flex items-center justify-between border-b border-line pb-2 font-bold text-sm">
+        <span>⚙ 系统设置 (Settings)</span>
+        <button onclick="closeModal('settings')" class="text-zinc-500 hover:text-white">✕</button>
+      </div>
+
+      <div class="flex gap-4 min-h-[300px]">
+        <div class="w-40 border-r border-line pr-2 space-y-1 text-xs">
+          <div class="p-2 border border-zinc-400 bg-zinc-900 rounded font-semibold cursor-pointer">
+            SSH 服务器管理
+          </div>
+          <div class="p-2 border border-transparent hover:border-line rounded text-zinc-400 cursor-pointer">
+            常规偏好设置
+          </div>
+          <div class="p-2 border border-transparent hover:border-line rounded text-zinc-400 cursor-pointer">
+            AI 密钥与模型
+          </div>
+        </div>
+
+        <div class="flex-1 space-y-3 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-white">已保存的 SSH 服务器列表:</span>
+            <button onclick="toggleAddServerForm()" class="px-2 py-0.5 border border-line hover:border-zinc-400 rounded text-[11px] font-mono">
+              + 添加 SSH 服务器
+            </button>
+          </div>
+
+          <div class="border border-line rounded overflow-hidden">
+            <table class="w-full text-left text-[11px]">
+              <thead class="bg-zinc-900 border-b border-line text-zinc-400">
+                <tr>
+                  <th class="p-2">别名</th>
+                  <th class="p-2">主机地址 (Host)</th>
+                  <th class="p-2">用户</th>
+                  <th class="p-2">端口</th>
+                  <th class="p-2 text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-900">
+                <tr>
+                  <td class="p-2 font-semibold">aliyun-prod</td>
+                  <td class="p-2">47.96.128.42</td>
+                  <td class="p-2">root</td>
+                  <td class="p-2">22</td>
+                  <td class="p-2 text-right text-zinc-400"><button class="hover:underline">编辑</button> · <button class="hover:underline">删除</button></td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-semibold">aws-tokyo</td>
+                  <td class="p-2">18.139.22.80</td>
+                  <td class="p-2">ubuntu</td>
+                  <td class="p-2">22</td>
+                  <td class="p-2 text-right text-zinc-400"><button class="hover:underline">编辑</button> · <button class="hover:underline">删除</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="form-add-server" class="p-3 border border-line rounded space-y-2 bg-zinc-900/30">
+            <div class="font-semibold text-zinc-200 text-[11px]">添加新 SSH 服务器:</div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div>
+                <label class="text-zinc-500">服务器别名:</label>
+                <input type="text" placeholder="如: my-vps" class="w-full bg-zinc-900 border border-line rounded px-2 py-1 text-white outline-none">
+              </div>
+              <div>
+                <label class="text-zinc-500">IP 或域名 (Host):</label>
+                <input type="text" placeholder="123.45.67.89" class="w-full bg-zinc-900 border border-line rounded px-2 py-1 text-white outline-none">
+              </div>
+              <div>
+                <label class="text-zinc-500">SSH 端口:</label>
+                <input type="text" value="22" class="w-full bg-zinc-900 border border-line rounded px-2 py-1 text-white outline-none">
+              </div>
+              <div>
+                <label class="text-zinc-500">登录用户名:</label>
+                <input type="text" value="root" class="w-full bg-zinc-900 border border-line rounded px-2 py-1 text-white outline-none">
+              </div>
+            </div>
+            <div class="pt-1 flex justify-end gap-2">
+              <button onclick="alert('测试连接成功！延迟 24ms')" class="px-2 py-1 border border-line rounded">测试连接</button>
+              <button onclick="alert('服务器已保存')" class="px-3 py-1 border border-zinc-200 bg-zinc-200 text-black font-semibold rounded">保存服务器</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end border-t border-line pt-2">
+        <button onclick="closeModal('settings')" class="px-4 py-1 border border-line hover:border-zinc-400 rounded text-xs">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let isLocalOnLeft = true;
+
+    function toggleSwapSides() {
+      isLocalOnLeft = !isLocalOnLeft;
+      const label = document.getElementById('label-swap-sides');
+      const leftTitle = document.getElementById('slot-left-title');
+      const leftLines = document.getElementById('slot-left-lines');
+      const leftContent = document.getElementById('slot-left-content');
+      
+      const rightTitle = document.getElementById('slot-right-title');
+      const rightLines = document.getElementById('slot-right-lines');
+      const rightContent = document.getElementById('slot-right-content');
+
+      const localHtml = `
+        <div class="flex"><span class="w-8 text-zinc-600 select-none">1</span><span class="text-zinc-400">import { defineConfig } from 'vite';</span></div>
+        <div class="flex"><span class="w-8 text-zinc-600 select-none">2</span><span class="text-zinc-400">import react from '@vitejs/plugin-react';</span></div>
+        <div class="flex"><span class="w-8 text-zinc-600 select-none">3</span><span></span></div>
+        <div class="flex"><span class="w-8 text-zinc-600 select-none">4</span><span class="text-zinc-400">export default defineConfig({</span></div>
+        <div class="flex"><span class="w-8 text-zinc-600 select-none">5</span><span class="text-zinc-400">&nbsp;&nbsp;plugins: [react()],</span></div>
+        <div class="flex"><span class="w-8 text-zinc-600 select-none">6</span><span class="text-zinc-400">&nbsp;&nbsp;server: {</span></div>
+        <div class="flex border-l-2 border-white bg-zinc-800 text-white font-medium">
+          <span class="w-8 text-zinc-300 select-none">+ 7</span>
+          <span>&nbsp;&nbsp;&nbsp;&nbsp;port: 8080,</span>
+        </div>
+        <div class="flex border-l-2 border-white bg-zinc-800 text-white font-medium">
+          <span class="w-8 text-zinc-300 select-none">+ 8</span>
+          <span>&nbsp;&nbsp;&nbsp;&nbsp;host: '0.0.0.0',</span>
+        </div>
+        <div class="flex"><span class="w-8 text-zinc-600 select-none">9</span><span class="text-zinc-400">&nbsp;&nbsp;}</span></div>
+        <div class="flex"><span class="w-8 text-zinc-600 select-none">10</span><span class="text-zinc-400">});</span></div>
+      `;
+
+      const serverHtml = `
+        <div class="flex"><span class="w-8 text-zinc-600 select-none">1</span><span>import { defineConfig } from 'vite';</span></div>
+        <div class="flex"><span class="w-8 text-zinc-600 select-none">2</span><span>import react from '@vitejs/plugin-react';</span></div>
+        <div class="flex"><span class="w-8 text-zinc-600 select-none">3</span><span></span></div>
+        <div class="flex"><span class="w-8 text-zinc-600 select-none">4</span><span>export default defineConfig({</span></div>
+        <div class="flex"><span class="w-8 text-zinc-600 select-none">5</span><span>&nbsp;&nbsp;plugins: [react()],</span></div>
+        <div class="flex"><span class="w-8 text-zinc-600 select-none">6</span><span>&nbsp;&nbsp;server: {</span></div>
+        <div class="flex border-l-2 border-zinc-400 bg-zinc-800/60 text-zinc-200">
+          <span class="w-8 text-zinc-400 select-none">- 7</span>
+          <span>&nbsp;&nbsp;&nbsp;&nbsp;port: 3000,</span>
+        </div>
+        <div class="flex"><span class="w-8 text-zinc-600 select-none">8</span><span>&nbsp;&nbsp;}</span></div>
+        <div class="flex"><span class="w-8 text-zinc-600 select-none">9</span><span>});</span></div>
+      `;
+
+      if (isLocalOnLeft) {
+        label.innerText = "本地在左 ⭢ 服务器在右";
+        leftTitle.innerText = "本地待部署版本 (Local - 待上传)";
+        leftTitle.className = "text-zinc-200 font-semibold";
+        leftLines.innerText = "行 1 - 11";
+        leftContent.innerHTML = localHtml;
+
+        rightTitle.innerText = "服务器当前版本 (Server - 远程)";
+        rightTitle.className = "text-zinc-400";
+        rightLines.innerText = "行 1 - 10";
+        rightContent.innerHTML = serverHtml;
+      } else {
+        label.innerText = "服务器在左 ⭢ 本地在右";
+        leftTitle.innerText = "服务器当前版本 (Server - 远程)";
+        leftTitle.className = "text-zinc-400";
+        leftLines.innerText = "行 1 - 10";
+        leftContent.innerHTML = serverHtml;
+
+        rightTitle.innerText = "本地待部署版本 (Local - 待上传)";
+        rightTitle.className = "text-zinc-200 font-semibold";
+        rightLines.innerText = "行 1 - 11";
+        rightContent.innerHTML = localHtml;
+      }
+    }
+
+    function switchFileTab(tab) {
+      const btnDiff = document.getElementById('tab-file-diff');
+      const btnAll = document.getElementById('tab-file-all');
+      const container = document.getElementById('file-list-container');
+
+      if (tab === 'diff') {
+        btnDiff.className = "px-2 py-0.5 rounded bg-zinc-800 text-white font-medium";
+        btnAll.className = "px-2 py-0.5 rounded text-zinc-400 hover:text-white";
+        container.innerHTML = `
+          <div onclick="selectDiffFile('vite.config.ts')" class="p-2 border border-zinc-400 bg-zinc-900/40 rounded cursor-pointer flex items-center justify-between">
+            <div class="flex items-center gap-2 truncate">
+              <input type="checkbox" checked class="file-chk accent-zinc-500">
+              <span class="font-bold text-zinc-200">[M]</span>
+              <span class="truncate font-medium text-white">vite.config.ts</span>
+            </div>
+            <span class="text-[10px] text-zinc-400">+2 / -1</span>
+          </div>
+          <div onclick="selectDiffFile('src/services/api.ts')" class="p-2 border border-line hover:border-zinc-500 rounded cursor-pointer flex items-center justify-between">
+            <div class="flex items-center gap-2 truncate">
+              <input type="checkbox" checked class="file-chk accent-zinc-500">
+              <span class="font-bold text-zinc-200">[A]</span>
+              <span class="truncate text-zinc-300">src/services/api.ts</span>
+            </div>
+            <span class="text-[10px] text-zinc-400">+48</span>
+          </div>
+          <div onclick="selectDiffFile('package.json')" class="p-2 border border-line hover:border-zinc-500 rounded cursor-pointer flex items-center justify-between">
+            <div class="flex items-center gap-2 truncate">
+              <input type="checkbox" checked class="file-chk accent-zinc-500">
+              <span class="font-bold text-zinc-200">[M]</span>
+              <span class="truncate text-zinc-300">package.json</span>
+            </div>
+            <span class="text-[10px] text-zinc-400">+1 / -1</span>
+          </div>
+        `;
+      } else {
+        btnAll.className = "px-2 py-0.5 rounded bg-zinc-800 text-white font-medium";
+        btnDiff.className = "px-2 py-0.5 rounded text-zinc-400 hover:text-white";
+        container.innerHTML = `
+          <div class="p-2 border border-zinc-400 bg-zinc-900/40 rounded flex items-center justify-between">
+            <span class="truncate text-white">vite.config.ts <span class="text-[10px] text-zinc-400">[修改]</span></span>
+            <span class="text-[10px] text-zinc-500 font-mono">1.2 KB</span>
+          </div>
+          <div class="p-2 border border-line rounded flex items-center justify-between text-zinc-400">
+            <span class="truncate">src/main.tsx</span>
+            <span class="text-[10px] text-zinc-500 font-mono">2.4 KB</span>
+          </div>
+          <div class="p-2 border border-line rounded flex items-center justify-between text-zinc-400">
+            <span class="truncate">src/App.tsx</span>
+            <span class="text-[10px] text-zinc-500 font-mono">4.1 KB</span>
+          </div>
+          <div class="p-2 border border-line rounded flex items-center justify-between text-zinc-400">
+            <span class="truncate">index.html</span>
+            <span class="text-[10px] text-zinc-500 font-mono">820 B</span>
+          </div>
+          <div class="p-2 border border-line rounded flex items-center justify-between text-zinc-500 italic">
+            <span class="truncate">node_modules/ (已排除)</span>
+            <span class="text-[10px]">忽略</span>
+          </div>
+        `;
+      }
+    }
+
+    function switchDiffMode(mode) {
+      const split = document.getElementById('diff-mode-split');
+      const unified = document.getElementById('diff-mode-unified');
+      const btnSplit = document.getElementById('btn-diff-split');
+      const btnUnified = document.getElementById('btn-diff-unified');
+      const btnSwap = document.getElementById('btn-swap-sides');
+
+      if (mode === 'split') {
+        split.classList.remove('hidden');
+        split.classList.add('flex');
+        unified.classList.add('hidden');
+        btnSplit.className = "px-2 py-0.5 rounded bg-zinc-800 text-white font-medium";
+        btnUnified.className = "px-2 py-0.5 rounded text-zinc-400 hover:text-white";
+        btnSwap.classList.remove('hidden');
+      } else {
+        split.classList.add('hidden');
+        split.classList.remove('flex');
+        unified.classList.remove('hidden');
+        unified.classList.add('flex');
+        btnUnified.className = "px-2 py-0.5 rounded bg-zinc-800 text-white font-medium";
+        btnSplit.className = "px-2 py-0.5 rounded text-zinc-400 hover:text-white";
+        btnSwap.classList.add('hidden');
+      }
+    }
+
+    function selectDiffFile(name) {
+      document.getElementById('diff-current-file').innerText = name;
+    }
+
+    function toggleTerminal() {
+      const term = document.getElementById('drawer-term');
+      const btn = document.getElementById('btn-term');
+      term.classList.toggle('hidden');
+      btn.classList.toggle('bg-zinc-800');
+    }
+
+    function toggleAi() {
+      const ai = document.getElementById('drawer-ai');
+      const btn = document.getElementById('btn-ai');
+      ai.classList.toggle('hidden');
+      btn.classList.toggle('bg-zinc-800');
+    }
+
+    function openModal(id) {
+      document.getElementById('modal-' + id).classList.remove('hidden');
+    }
+    function closeModal(id) {
+      document.getElementById('modal-' + id).classList.add('hidden');
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('theme-light');
+    }
+
+    function toggleCheckAll(master) {
+      const chks = document.querySelectorAll('.file-chk');
+      chks.forEach(c => c.checked = master.checked);
+    }
+
+    function simulateDeploy() {
+      const btn = document.getElementById('btn-deploy');
+      btn.innerText = "⏳ 正在通过 SFTP 增量同步差异并部署...";
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.innerText = "✅ 部署成功！所有差异文件已同步";
+        setTimeout(() => {
+          btn.innerText = "一键部署";
+          btn.disabled = false;
+        }, 2000);
+      }, 1000);
+    }
+
+    function selectProject(name, local, server, remote) {
+      document.getElementById('header-local-path').innerText = local;
+      document.getElementById('header-server-info').innerText = `[${server}] ${remote}`;
+    }
+
+    function editIgnore() {
+      prompt("编辑 .deployignore 排除规则 (以换行分隔):", "node_modules/\n.git/\n.env*\n*.log");
+    }
+
+    function scanDiff() {
+      alert("已重新扫描文件差异");
+    }
+
+    function confirmAddProject() {
+      alert("新项目已成功创建并绑定！已进入差异扫描工作台。");
+      closeModal('add-project');
+    }
+
+    function toggleAddServerForm() {
+      const f = document.getElementById('form-add-server');
+      f.classList.toggle('hidden');
+    }
+  </script>
+</body>
+</html>
